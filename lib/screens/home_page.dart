@@ -5,6 +5,8 @@ import 'package:emsi_connect/screens/Authentification&Register/login_page.dart';
 import 'package:emsi_connect/screens/settings_page.dart';
 import 'package:emsi_connect/screens/about_page.dart';
 import 'package:emsi_connect/screens/multimedia_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:emsi_connect/screens/tasks_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -12,6 +14,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.green,
@@ -45,8 +48,8 @@ class HomePage extends StatelessWidget {
           children: [
             UserAccountsDrawerHeader(
               decoration: BoxDecoration(color: colors.primary),
-              accountName: const Text('Étudiant EMSI'),
-              accountEmail: const Text('etudiant@emsi.ma'),
+              accountName: Text(user?.displayName ?? 'Utilisateur'),
+              accountEmail: Text(user?.email ?? 'Email non disponible'),
               currentAccountPicture: CircleAvatar(
                 backgroundColor: colors.onPrimary,
                 child: Icon(Icons.person, color: colors.primary),
@@ -105,13 +108,8 @@ class HomePage extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text('Déconnexion'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginPage()),
-                  (route) => false,
-                );
+              onTap: () async {
+                await FirebaseAuth.instance.signOut();
               },
             ),
           ],
@@ -239,6 +237,36 @@ class HomePage extends StatelessWidget {
                             Icon(Icons.person, size: 40),
                             SizedBox(height: 8),
                             Text('Mon profil', textAlign: TextAlign.center),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const TasksPage(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color.fromARGB(255, 138, 206, 255),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.blue.shade100),
+                        ),
+                        child: const Column(
+                          children: [
+                            Icon(Icons.task_alt, size: 40),
+                            SizedBox(height: 8),
+                            Text('Mes tâches', textAlign: TextAlign.center),
                           ],
                         ),
                       ),

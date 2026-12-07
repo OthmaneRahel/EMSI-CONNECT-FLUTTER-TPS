@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -19,6 +20,7 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _showPassword = false;
   bool _showConfirmPassword = false;
 
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -28,6 +30,43 @@ class _RegisterPageState extends State<RegisterPage> {
     _confirmPasswordController.dispose();
     super.dispose();
   }
+
+  Future<void> _registerUser() async {
+  if (!_formKey.currentState!.validate()) return;
+
+  try {
+    final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+    
+    await credential.user?.updateDisplayName(_nameController.text.trim());
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Compte créé avec succès')),
+    );
+  } on FirebaseAuthException catch (e) {
+    if (!mounted) return;
+    String message;
+    switch (e.code) {
+      case 'email-already-in-use':
+        message = 'Cet email est déjà utilisé';
+        break;
+      case 'weak-password':
+        message = 'Mot de passe trop faible';
+        break;
+      case 'invalid-email':
+        message = 'Email invalide';
+        break;
+      default:
+        message = 'Erreur : ${e.message}';
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -162,15 +201,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                     // Bouton Créer mon compte
                     ElevatedButton(
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Formulaire valide — compte non créé'),
-                            ),
-                          );
-                        }
-                      },
+                      onPressed: _registerUser,
                       child: const Text('Créer mon compte'),
                     ),
                   ],

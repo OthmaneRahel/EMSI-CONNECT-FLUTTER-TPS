@@ -1,6 +1,7 @@
 import 'package:emsi_connect/screens/home_page.dart';
 import 'package:emsi_connect/screens/Authentification&Register/RegisterPage.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -21,6 +22,42 @@ class _LoginPageState extends State<LoginPage> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loginUser() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Connexion réussie')),
+      );
+      // Navigator.pushReplacement(
+      //   context,
+      //   MaterialPageRoute(builder: (context) => const HomePage()),
+      // );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      String message;
+      switch (e.code) {
+        case 'user-not-found':
+          message = 'Utilisateur non trouvé';
+          break;
+        case 'wrong-password':
+          message = 'Mot de passe incorrect';
+          break;
+        default:
+          message = 'Erreur de connexion';
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
   }
 
   @override
@@ -100,26 +137,8 @@ class _LoginPageState extends State<LoginPage> {
 
                     // Bouton Connexion
                     ElevatedButton(
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          // Affichage SnackBar (sans mot de passe)
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${_emailController.text.trim()} : saisie valide !',
-                              ),
-                            ),
-                          );
-                          // Navigation
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const HomePage(),
-                            ),
-                          );
-                        }
-                      },
-                      child: const Text('Vérifier la saisie'),
+                      onPressed: _loginUser,
+                      child: const Text('Se connecter'),
                     ),
                     
                     const SizedBox(height: 15),

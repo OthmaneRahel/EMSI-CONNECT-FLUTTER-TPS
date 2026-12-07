@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:emsi_connect/screens/student_detail_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 void main() {
   runApp(const MaterialApp(home: ProfilePage()));
@@ -54,6 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -119,16 +121,16 @@ class _ProfilePageState extends State<ProfilePage> {
                         AssetImage('assets/images/mon_image.jpeg'),
                   ),
                   title: Text(
-                    _studentName, // ✅ nom dynamique
+                    user?.displayName ?? 'Utilisateur',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
-                  subtitle: const Padding(
+                  subtitle: Padding(
                     padding: EdgeInsets.only(top: 4),
                     child: Text(
-                      'rahelothmane@gmail.com • Informatique • S5 • 123456789',
+                      user?.email ?? 'Email non disponible',
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.black54,
