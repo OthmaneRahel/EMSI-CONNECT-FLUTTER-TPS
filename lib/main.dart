@@ -4,8 +4,14 @@ import 'screens/home_page.dart';
 import 'screens/profile_page.dart';
 import 'screens/CoursesPages.dart';
 import 'screens/Authentification&Register/login_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(
+    url: 'https://eafyvlalxheelfdvwojs.supabase.co',
+    publishableKey: 'sb_publishable_I0wQf_agFz1GNScjoIssKw_lAOzV63K',
+  );
   runApp(const MyApp());
 }
 
@@ -23,7 +29,23 @@ class MyApp extends StatelessWidget {
         ),
       ),
       debugShowCheckedModeBanner: false,
-      home: const LoginPage(),
+      home: StreamBuilder<AuthState>(
+        stream: Supabase.instance.client.auth.onAuthStateChange,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+              return const Scaffold(
+                body: Center(
+                child: Text('Erreur d\'authentification'),
+              ),
+            );
+          }
+          final session = Supabase.instance.client.auth.currentSession;
+          if (session != null) {
+            return const HomePage();
+          }
+          return const LoginPage();
+        },
+      ),
     );
   }
 }

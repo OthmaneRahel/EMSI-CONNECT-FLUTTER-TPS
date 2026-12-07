@@ -4,6 +4,7 @@ import 'package:emsi_connect/screens/profile_page.dart';
 import 'package:emsi_connect/screens/Authentification&Register/login_page.dart';
 import 'package:emsi_connect/screens/settings_page.dart';
 import 'package:emsi_connect/screens/about_page.dart';
+import 'package:emsi_connect/screens/tasks_page.dart';
 import 'package:emsi_connect/screens/multimedia_page.dart';
 
 class HomePage extends StatelessWidget {
@@ -264,6 +265,34 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                   ),
+
+
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const TasksPage(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color.fromARGB(255, 138, 206, 255),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.blue.shade100),
+                        ),
+                      child: const Column(
+                        children: [
+                          Icon(Icons.task_alt, size: 40),
+                          SizedBox(height: 8),
+                          Text('Mes tâches 2', textAlign: TextAlign.center),
+                        ],
+                      ),
+                    ),
+                  )),
                 ],
               ),
             ],

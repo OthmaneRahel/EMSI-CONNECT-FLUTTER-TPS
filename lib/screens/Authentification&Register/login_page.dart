@@ -1,6 +1,7 @@
 import 'package:emsi_connect/screens/home_page.dart';
 import 'package:emsi_connect/screens/Authentification&Register/RegisterPage.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,12 +16,51 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
 
   bool _showPassword = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+    try {
+      await Supabase.instance.client.auth.signInWithPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      String message;
+      switch (e.message.toLowerCase()) {
+        case 'invalid login credentials':
+          message = 'Email ou mot de passe incorrect';
+          break;
+        case 'email not confirmed':
+          message = 'Veuillez confirmer votre email avant de vous connecter';
+          break;
+        case 'too many requests':
+          message = 'Trop de tentatives. Réessayez plus tard.';
+          break;
+        default:
+          message = 'Erreur d\'authentification : ${e.message}';
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur inattendue : $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -100,30 +140,18 @@ class _LoginPageState extends State<LoginPage> {
 
                     // Bouton Connexion
                     ElevatedButton(
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          // Affichage SnackBar (sans mot de passe)
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${_emailController.text.trim()} : saisie valide !',
-                              ),
-                            ),
-                          );
-                          // Navigation
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const HomePage(),
-                            ),
-                          );
-                        }
-                      },
-                      child: const Text('Vérifier la saisie'),
+                      onPressed: _isLoading ? null : _signIn,
+                      child: _isLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Se connecter'),
                     ),
-                    
+
                     const SizedBox(height: 15),
-                    
+
                     // Lien vers l'inscription
                     TextButton(
                       onPressed: () {
